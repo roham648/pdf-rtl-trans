@@ -1,0 +1,6 @@
+# Native RTL renderer dependencies (only needed if building from source)
+cairo >= 1.16
+pango >= 1.48
+pangocairo >= 1.48
+fontconfig >= 2.13
+

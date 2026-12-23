@@ -1,0 +1,32 @@
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Native build outputs
+*.so
+*.dylib
+*.dll
+*.o
+*.obj
+
+# Translation artifacts, checkpoints & PDFs
+*.pdf
+*.pdf_trans_work/
+.*pdf_trans_work/
+translation_cache*.json
+*.tmp
+*.building.pdf
+
+# Editors & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
