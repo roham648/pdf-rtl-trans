@@ -3,12 +3,33 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import threading
 from ctypes import POINTER, byref, c_char_p, c_double, c_int, c_void_p
 from pathlib import Path
+from typing import Self
 
 import numpy as np
 
+from config import DEFAULT_FONT, FONT_DIR
+
+# ============================================================================
+# Neaded
+# ============================================================================
+_lib_name = "rtl.dll" if os.name == "nt" else "librtl.so"
+_lib_path = Path(__file__).resolve().parent / _lib_name
+lib = ctypes.CDLL(str(_lib_path))
+def _register_fonts() -> None:
+    if not DEFAULT_FONT or not DEFAULT_FONT.is_file():
+        return
+    if os.name == "nt":
+        FR_PRIVATE = 0x10
+        ctypes.windll.gdi32.AddFontResourceExW(str(DEFAULT_FONT), FR_PRIVATE, 0)
+    elif hasattr(lib, "rtl_register_font_dir"):
+        lib.rtl_register_font_dir.argtypes = [ctypes.c_char_p]
+        lib.rtl_register_font_dir.restype = ctypes.c_int
+        lib.rtl_register_font_dir(str(FONT_DIR.resolve()).encode("utf-8"))
+_register_fonts()
 
 # ============================================================================
 # Exceptions
@@ -108,7 +129,7 @@ class Rtl:
                 self.lib.rtl_shutdown()
                 self._closed = True
 
-    def __enter__(self) -> "Rtl":
+    def __enter__(self) -> Self:
         self._ensure_open()
         return self
 
@@ -257,10 +278,3 @@ class Rtl:
 
             if copied:
                 rgb[...] = target
-
-    def __enter__(self) -> "Rtl":
-        self._ensure_open()
-        return self
-
-    def __exit__(self, exc_type, exc, tb) -> None:
-        self.shutdown()

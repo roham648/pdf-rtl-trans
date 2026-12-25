@@ -1,0 +1,303 @@
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> config.py:98:5
+   |
+96 |           if target > soft:
+97 |               resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
+98 | /     except Exception:
+99 | |         pass
+   | |____________^
+
+BLE001 Do not catch blind exception: `Exception`
+  --> config.py:98:12
+   |
+96 |         if target > soft:
+97 |             resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
+98 |     except Exception:
+   |            ^^^^^^^^^
+99 |         pass
+   |
+
+RUF046 Value being cast to `int` is already an integer
+   --> extractor.py:103:25
+    |
+102 |             bx0, by0, bx1, by1 = line.get("bbox", (0, 0, 0, 0))
+103 |             x0 = max(0, int(round(bx0 * scale_x)))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+    |
+help: Remove unnecessary `int` call
+    |
+102 |             bx0, by0, bx1, by1 = line.get("bbox", (0, 0, 0, 0))
+    -             x0 = max(0, int(round(bx0 * scale_x)))
+103 +             x0 = max(0, round(bx0 * scale_x))
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> extractor.py:104:25
+    |
+102 |             bx0, by0, bx1, by1 = line.get("bbox", (0, 0, 0, 0))
+103 |             x0 = max(0, int(round(bx0 * scale_x)))
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+106 |             y1 = min(image_height, int(round(by1 * scale_y)))
+    |
+help: Remove unnecessary `int` call
+    |
+103 |             x0 = max(0, int(round(bx0 * scale_x)))
+    -             y0 = max(0, int(round(by0 * scale_y)))
+104 +             y0 = max(0, round(by0 * scale_y))
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> extractor.py:105:35
+    |
+103 |             x0 = max(0, int(round(bx0 * scale_x)))
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+106 |             y1 = min(image_height, int(round(by1 * scale_y)))
+    |
+help: Remove unnecessary `int` call
+    |
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+    -             x1 = min(image_width, int(round(bx1 * scale_x)))
+105 +             x1 = min(image_width, round(bx1 * scale_x))
+106 |             y1 = min(image_height, int(round(by1 * scale_y)))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> extractor.py:106:36
+    |
+104 |             y0 = max(0, int(round(by0 * scale_y)))
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+106 |             y1 = min(image_height, int(round(by1 * scale_y)))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+107 |
+108 |             if x1 - x0 >= 4 and y1 - y0 >= 4:
+    |
+help: Remove unnecessary `int` call
+    |
+105 |             x1 = min(image_width, int(round(bx1 * scale_x)))
+    -             y1 = min(image_height, int(round(by1 * scale_y)))
+106 +             y1 = min(image_height, round(by1 * scale_y))
+107 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+   --> main.py:154:20
+    |
+152 |             except KeyboardInterrupt:
+153 |                 raise
+154 |             except Exception as exc:
+    |                    ^^^^^^^^^
+155 |                 print(f"\nPage {page_number} failed; preserving its original rendering: {exc}")
+156 |                 traceback.print_exc()
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> main.py:210:12
+    |
+208 |         save_cache(force=True)
+209 |         return_code = 130
+210 |     except Exception as exc:
+    |            ^^^^^^^^^
+211 |         print(f"\nFatal error: {exc}", file=sys.stderr)
+212 |         traceback.print_exc()
+    |
+
+RUF046 Value being cast to `int` is already an integer
+   --> renderer.py:124:33
+    |
+123 |         line_count = len(lines)
+124 |         natural_height = max(1, int(round(font_size * 1.35)))
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+125 |         if natural_height * line_count <= box_height:
+126 |             line_height = natural_height
+    |
+help: Remove unnecessary `int` call
+    |
+123 |         line_count = len(lines)
+    -         natural_height = max(1, int(round(font_size * 1.35)))
+124 +         natural_height = max(1, round(font_size * 1.35))
+125 |         if natural_height * line_count <= box_height:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F821 Undefined name `os`
+  --> rtl_wrapper.py:17:26
+   |
+15 | # Neaded
+16 | # ============================================================================
+17 | _lib_name = "rtl.dll" if os.name == "nt" else "librtl.so"
+   |                          ^^
+18 | _lib_path = Path(__file__).resolve().parent / _lib_name
+19 | lib = ctypes.CDLL(str(_lib_path))
+   |
+
+F821 Undefined name `os`
+  --> rtl_wrapper.py:23:8
+   |
+21 |     if not DEFAULT_FONT or not DEFAULT_FONT.is_file():
+22 |         return
+23 |     if os.name == "nt":
+   |        ^^
+24 |         FR_PRIVATE = 0x10
+25 |         ctypes.windll.gdi32.AddFontResourceExW(str(DEFAULT_FONT), FR_PRIVATE, 0)
+   |
+
+F821 Undefined name `FONT_DIR`
+  --> rtl_wrapper.py:29:39
+   |
+27 |         lib.rtl_register_font_dir.argtypes = [ctypes.c_char_p]
+28 |         lib.rtl_register_font_dir.restype = ctypes.c_int
+29 |         lib.rtl_register_font_dir(str(FONT_DIR.resolve()).encode("utf-8"))
+   |                                       ^^^^^^^^
+30 | _register_fonts()
+   |
+
+PYI034 `__enter__` methods in classes like `Rtl` usually return `self` at runtime
+   --> rtl_wrapper.py:130:9
+    |
+128 |                 self._closed = True
+129 |
+130 |     def __enter__(self) -> Rtl:
+    |         ^^^^^^^^^
+131 |         self._ensure_open()
+132 |         return self
+    |
+help: Use `Self` as return type
+    |
+12  | from config import DEFAULT_FONT
+13  + from typing import Self
+14  |
+--------------------------------------------------------------------------------
+130 |
+    -     def __enter__(self) -> Rtl:
+131 +     def __enter__(self) -> Self:
+132 |         self._ensure_open()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PYI034 `__enter__` methods in classes like `Rtl` usually return `self` at runtime
+   --> rtl_wrapper.py:280:9
+    |
+278 |                 rgb[...] = target
+279 |
+280 |     def __enter__(self) -> Rtl:
+    |         ^^^^^^^^^
+281 |         self._ensure_open()
+282 |         return self
+    |
+help: Use `Self` as return type
+    |
+12  | from config import DEFAULT_FONT
+13  + from typing import Self
+14  |
+--------------------------------------------------------------------------------
+280 |
+    -     def __enter__(self) -> Rtl:
+281 +     def __enter__(self) -> Self:
+282 |         self._ensure_open()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F811 Redefinition of unused `__enter__` from line 130
+   --> rtl_wrapper.py:280:9
+    |
+278 |                 rgb[...] = target
+279 |
+280 |     def __enter__(self) -> Rtl:
+    |         ^^^^^^^^^ `__enter__` redefined here
+281 |         self._ensure_open()
+282 |         return self
+    |
+   ::: rtl_wrapper.py:130:9
+    |
+128 |                 self._closed = True
+129 |
+130 |     def __enter__(self) -> Rtl:
+    |         --------- previous definition of `__enter__` here
+131 |         self._ensure_open()
+132 |         return self
+    |
+help: Remove definition: `__enter__`
+
+F811 Redefinition of unused `__exit__` from line 134
+   --> rtl_wrapper.py:284:9
+    |
+282 |         return self
+283 |
+284 |     def __exit__(self, exc_type, exc, tb) -> None:
+    |         ^^^^^^^^ `__exit__` redefined here
+285 |         self.shutdown()
+    |
+   ::: rtl_wrapper.py:134:9
+    |
+132 |         return self
+133 |
+134 |     def __exit__(self, exc_type, exc, tb) -> None:
+    |         -------- previous definition of `__exit__` here
+135 |         self.shutdown()
+    |
+help: Remove definition: `__exit__`
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> translator.py:55:9
+   |
+53 |           try:
+54 |               session.close()
+55 | /         except Exception:
+56 | |             pass
+   | |________________^
+
+BLE001 Do not catch blind exception: `Exception`
+  --> translator.py:55:16
+   |
+53 |         try:
+54 |             session.close()
+55 |         except Exception:
+   |                ^^^^^^^^^
+56 |             pass
+   |
+
+SIM103 Return the condition directly
+  --> translator.py:88:5
+   |
+86 |           return True
+87 |       tokens = cleaned.split()
+88 | /     if len(tokens) <= 3 and not has_lower and has_digit and all(len(t) >= 2 for t in tokens):
+89 | |         return True
+90 | |     return False
+   | |________________^
+help: Inline condition
+   |
+87 |     tokens = cleaned.split()
+   -     if len(tokens) <= 3 and not has_lower and has_digit and all(len(t) >= 2 for t in tokens):
+   -         return True
+   -     return False
+88 +     return bool(len(tokens) <= 3 and not has_lower and has_digit and all(len(t) >= 2 for t in tokens))
+89 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+   --> translator.py:225:16
+    |
+223 |             return content.strip()
+224 |
+225 |         except Exception as exc:
+    |                ^^^^^^^^^
+226 |             last_error = exc
+227 |             print(f"\nLLM request failed ({attempt}/{retries}): {exc}")
+    |
+
+Found 20 errors.
+8 unsafe fixes available with `--fix --unsafe-fixes`.

@@ -5,7 +5,9 @@ an interrupted run can resume without translating already completed pages.
 """
 
 from __future__ import annotations
+
 import warnings
+
 warnings.filterwarnings(
     "ignore",
     message=r".*torch\.quantize_per_tensor.*",
@@ -17,8 +19,11 @@ import sys
 import time
 import traceback
 from pathlib import Path
+
 import pymupdf as fitz
+import requests
 from PIL import Image
+
 import config
 from checkpoint import (
     atomic_write_json,
@@ -28,8 +33,9 @@ from checkpoint import (
     save_page_checkpoint,
 )
 from renderer import process_page
-from rtl_wrapper import Rtl
+from rtl_wrapper import Rtl, RtlError
 from translator import close_sessions, load_cache, resolve_font, save_cache
+
 
 def format_duration(seconds: float) -> str:
     seconds = max(0, int(seconds))
@@ -146,7 +152,7 @@ def main() -> int:
 
             except KeyboardInterrupt:
                 raise
-            except Exception as exc:
+            except (OSError, RuntimeError, RtlError, ValueError, requests.RequestException) as exc:
                 print(f"\nPage {page_number} failed; preserving its original rendering: {exc}")
                 traceback.print_exc()
                 try:
@@ -202,7 +208,7 @@ def main() -> int:
         print("\nInterrupted. Completed pages and translation cache have been checkpointed.")
         save_cache(force=True)
         return_code = 130
-    except Exception as exc:
+    except (OSError, RuntimeError, RtlError, ValueError, requests.RequestException) as exc:
         print(f"\nFatal error: {exc}", file=sys.stderr)
         traceback.print_exc()
         save_cache(force=True)

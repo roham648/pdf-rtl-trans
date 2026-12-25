@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import tempfile
 import time
 import unicodedata
@@ -12,7 +13,6 @@ import requests
 from requests.adapters import HTTPAdapter
 
 import config
-
 
 # ---------------------------------------------------------------------------
 # Font & HTTP Sessions
@@ -53,8 +53,8 @@ def close_sessions() -> None:
     for session in active:
         try:
             session.close()
-        except Exception:
-            pass
+        except OSError as exc:
+            print(f"Warning: failed to close session: {exc}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
@@ -86,9 +86,9 @@ def is_code_like(text: str) -> bool:
     if config.CODE_ONLY_RE.fullmatch(compact) and not has_lower:
         return True
     tokens = cleaned.split()
-    if len(tokens) <= 3 and not has_lower and has_digit and all(len(t) >= 2 for t in tokens):
-        return True
-    return False
+    return bool(
+        len(tokens) <= 3 and not has_lower and has_digit and all(len(t) >= 2 for t in tokens)
+    )
 
 
 def load_cache() -> dict[str, str]:
@@ -223,7 +223,7 @@ def call_llm(source_text: str, retries: int = config.REQUEST_RETRIES) -> str:
                 raise TypeError("LLM response content is not a string")
             return content.strip()
 
-        except Exception as exc:
+        except requests.RequestException as exc:
             last_error = exc
             print(f"\nLLM request failed ({attempt}/{retries}): {exc}")
             if attempt < retries:

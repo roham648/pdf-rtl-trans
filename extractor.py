@@ -1,9 +1,13 @@
 from __future__ import annotations
+
 from typing import Any
+
 import easyocr
 import numpy as np
 import pymupdf as fitz
+
 import config
+
 
 def get_ocr_reader() -> easyocr.Reader:
     with config.ocr_reader_lock:
@@ -96,10 +100,10 @@ def extract_text_items(
                 continue
 
             bx0, by0, bx1, by1 = line.get("bbox", (0, 0, 0, 0))
-            x0 = max(0, int(round(bx0 * scale_x)))
-            y0 = max(0, int(round(by0 * scale_y)))
-            x1 = min(image_width, int(round(bx1 * scale_x)))
-            y1 = min(image_height, int(round(by1 * scale_y)))
+            x0 = max(0, round(bx0 * scale_x))
+            y0 = max(0, round(by0 * scale_y))
+            x1 = min(image_width, round(bx1 * scale_x))
+            y1 = min(image_height, round(by1 * scale_y))
 
             if x1 - x0 >= 4 and y1 - y0 >= 4:
                 text_items.append((line_text, x0, y0, x1, y1))

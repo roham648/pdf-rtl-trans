@@ -1,12 +1,16 @@
 from __future__ import annotations
+
 import os
 import re
 import resource
+import sys
 import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
+
 import easyocr
 import requests
+
 if TYPE_CHECKING:
     from rtl_wrapper import Rtl
 
@@ -14,8 +18,6 @@ LM_STUDIO_URL = os.getenv(
     "LM_STUDIO_URL", "http://localhost:1234/v1/chat/completions"
 )
 MODEL = os.getenv("LM_STUDIO_MODEL", "translategemma-4b-it")
-DEFAULT_INPUT_PDF = "Fashionpedia.pdf"
-DEFAULT_OUTPUT_PDF = "Fashionpedia-fa.pdf"
 
 DPI = 240
 MIN_FONT = 6
@@ -35,15 +37,12 @@ PERSIAN_CHAR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
 MULTI_SPACE_RE = re.compile(r"[ \t\f\v]{2,}")
 
 CACHE_FILE = Path("translation_cache_fa_v3.json")
-
-FONT_CANDIDATES = [
-    "/usr/share/fonts/truetype/vazirmatn/Vazirmatn-Regular.ttf",
-    "/usr/share/fonts/truetype/vazirmatn/Vazirmatn-Medium.ttf",
-    "/usr/share/fonts/truetype/vazirmatn/Vazirmatn-Bold.ttf",
-    "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "Vazirmatn-Regular.ttf",
-]
+PROJECT_ROOT = Path(__file__).resolve().parent
+FONT_DIR = PROJECT_ROOT / "font"
+FONTS = sorted(p for p in FONT_DIR.glob("*") if p.suffix.lower() in {".ttf", ".otf", ".ttc"})
+DEFAULT_FONT = FONTS[0] if FONTS else None
+VERSION_FILE = PROJECT_ROOT / "VERSION"
+__version__ = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "1.0.0"
 
 TRANSLATE_PROMPT_TEMPLATE = (
     "Translate the following English text into natural Persian. "
@@ -97,5 +96,5 @@ def bump_nofile_limit() -> None:
         target = min(hard, max(soft, 65536))
         if target > soft:
             resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
-    except Exception:
-        pass
+    except OSError as exc:
+        print(f"Warning: could not raise RLIMIT_NOFILE: {exc}", file=sys.stderr)

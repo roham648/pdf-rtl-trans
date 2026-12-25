@@ -1,13 +1,17 @@
 from __future__ import annotations
+
 import json
 import os
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
 import pymupdf as fitz
 from PIL import Image
+
 import config
+
 
 def file_fingerprint(path: Path, dpi: int) -> dict[str, Any]:
     stat = path.stat()

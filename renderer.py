@@ -1,11 +1,15 @@
 from __future__ import annotations
+
 from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 import pymupdf as fitz
 from PIL import Image
+
 import config
 from extractor import extract_text_items
 from translator import is_bad_translation, is_code_like, translate_text
+
 
 def box_iou(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> float:
     ax0, ay0, ax1, ay1 = a
@@ -117,7 +121,7 @@ def process_page(
             continue
 
         line_count = len(lines)
-        natural_height = max(1, int(round(font_size * 1.35)))
+        natural_height = max(1, round(font_size * 1.35))
         if natural_height * line_count <= box_height:
             line_height = natural_height
         else:

@@ -18,6 +18,9 @@
  * ========================================================================== */
 
 #define RTL_MAX_SURFACE_DIM 16384
+#ifdef HAVE_FONTCONFIG
+#include <fontconfig/fontconfig.h>
+#endif
 
 static char *g_font_family = NULL;
 static int g_initialized = 0;
